@@ -34,7 +34,7 @@ input,select,textarea{width:100%;min-height:44px;background:var(--bg);border:1px
 #num{font-size:48px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#sum{flex:1;font-size:15px;line-height:1.3}#sum b{display:block;font-size:17px}
 #one{flex:1;display:flex;flex-direction:column;gap:9px;padding-block:10px;width:100%}#one h2{font-size:16px}#one .chips{margin-top:5px;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}#more{margin:-10px 0}#fsel{max-height:152px;overflow-y:auto}#one small{font-size:13px;color:light-dark(#c2271a,#ff9d92)}#one .chips:empty{display:none}#one .chips button{font-size:16px;padding:4px 2px}
 #relief{display:block;width:100%;text-align:start;background:var(--soft);border:0;padding:8px 12px;font-size:15px;line-height:1.45}
-#txt{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.45}#send{display:flex;gap:8px;margin-top:auto;position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--bg);padding:4px 0;margin-bottom:-6px}#send input{flex:1}#one.lock .chips button{pointer-events:none}#send button{flex:1.2;font-size:17px;min-height:48px}
+#txt{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.45}#send{display:flex;gap:8px;margin-top:auto;position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--bg);padding:4px 0;margin-bottom:-6px}#send input{flex:1}#send button{flex:1.2;font-size:17px;min-height:48px}
 </style>
 <header id="band"><h1 id="dlabel" style="position:absolute;width:1px;height:1px;overflow:hidden">到班回報</h1><div class="w">
 <div class="row"><button id="prev" aria-label="前一天">‹</button><input id="dt" type="date" aria-label="日期"><button id="next" aria-label="後一天">›</button><div class="seg"><button data-s="N">夜班</button><button data-s="D">日班</button></div></div>
@@ -42,11 +42,11 @@ input,select,textarea{width:100%;min-height:44px;background:var(--bg);border:1px
 </div></header>
 <div class="w" id="empty" style="width:100%" hidden><section><h2>先上傳班表或新增人員</h2><p class="mut" style="margin:6px 0 12px">上傳月班表後，每天會自動帶入當班的人。</p><button class="main" id="goadd">前往人員</button></section></div>
 <div class="w" id="one">
-<div id="sr"><div class="row sp"><h2>正班</h2><span class="mut" id="hint"></span></div><div id="reg" class="chips"></div><p id="regno" class="mut" hidden>沒有排到正班。如果這個月還沒上傳班表，請到「人員」上傳。</p></div>
+<div id="sr"><div class="row sp"><h2>正班</h2><span class="mut">點名字切換到班／未到</span></div><div id="reg" class="chips"></div><p id="regno" class="mut" hidden>沒有排到正班。如果這個月還沒上傳班表，請到「人員」上傳。</p></div>
 <div id="sf"><div class="row sp"><h2>機動</h2><span class="mut" id="fhint" style="flex:1"></span><button id="more" style="border:0;background:none;padding:4px 0;font-size:14px;text-decoration:underline">搜尋</button></div><div id="fsel" class="chips"></div></div>
 <div id="sx"><div class="row sp"><h2>回報內容</h2><span id="sent" class="mut"></span></div><div id="txt" style="margin-top:5px"></div></div>
 <button id="relief"></button>
-<div id="send"><button id="edit" hidden style="flex:.8;padding:4px"></button><input id="note" autocomplete="off" placeholder="備註" aria-label="備註"><button class="main" id="copy">複製回報</button></div>
+<div id="send"><input id="note" autocomplete="off" placeholder="備註" aria-label="備註"><button class="main" id="copy">複製回報</button></div>
 </div></div>
 <dialog id="ren"><h2>修改名字</h2><p class="mut" id="n-info" style="margin-top:6px"></p><label>正確的名字<input id="n-name" autocomplete="off"></label><p class="mut" style="margin-top:8px">會記住這次更正。下次上傳的班表如果還是舊的寫法，會自動換成正確的名字。已複製過的回報紀錄不會變。</p><p id="n-err" role="alert" style="font-weight:700;margin-top:10px"></p><div class="row" style="margin-top:10px"><button class="main" id="n-save" style="flex:2">全部更正</button><button id="n-x" style="flex:1">取消</button></div></dialog>
 <dialog id="pick"><div class="row sp"><h2>搜尋機動</h2><button class="main" id="pickok">完成</button></div><input id="q" type="search" placeholder="搜尋機動人員" aria-label="搜尋機動人員" style="margin-top:12px"><p id="plan" class="mut" style="margin-top:10px"></p><div id="flo" class="chips"></div><p id="flono" class="mut" hidden style="margin-top:10px">沒有符合的機動人員，請到「人員」新增。</p></dialog>
@@ -75,7 +75,7 @@ input,select,textarea{width:100%;min-height:44px;background:var(--bg);border:1px
 <label>回報格式<textarea id="tpl" rows="4"></textarea></label>
 <p class="mut" style="margin-top:8px">可用的欄位：{月日} {日期} {民國日期} {星期} {班別} {人數} {應到} {名單} {正班} {機動} {加班} {未到} {備註}。欄位沒有內容時，那一行會自動省略。</p>
 <div class="row" style="margin-top:12px"><button class="main" id="savecfg" style="flex:1">儲存設定</button><button id="deftpl">還原預設格式</button></div></section>
-<section><h2>備份</h2><p class="mut" style="margin:4px 0 12px">資料只存在這支手機。刪掉主畫面圖示，資料會一起消失，改完班表記得備份。</p><div class="row"><button id="bk" class="main" style="flex:1">備份到檔案</button><label for="rs" style="flex:1;margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--ink);font-size:16px;cursor:pointer">從備份檔還原</label><input id="rs" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0"></div><p id="bkmsg" role="status" style="margin-top:10px;font-weight:700"></p><button id="rsok" class="main" hidden style="width:100%;margin-top:8px">確定還原</button><p class="mut" style="margin-top:16px">版本 3</p></section></div>
+<section><h2>備份</h2><p class="mut" style="margin:4px 0 12px">資料只存在這支手機。刪掉主畫面圖示，資料會一起消失，改完班表記得備份。</p><div class="row"><button id="bk" class="main" style="flex:1">備份到檔案</button><label for="rs" style="flex:1;margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--ink);font-size:16px;cursor:pointer">從備份檔還原</label><input id="rs" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0"></div><p id="bkmsg" role="status" style="margin-top:10px;font-weight:700"></p><button id="rsok" class="main" hidden style="width:100%;margin-top:8px">確定還原</button><p class="mut" style="margin-top:16px">版本 4</p></section></div>
 <style>
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}nav div{max-width:720px;margin:auto;display:flex;gap:4px}nav button{flex:1;border:0;padding:8px 2px}nav [aria-current=true]{background:var(--soft);font-weight:700}
 dialog{border:0;border-radius:16px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}#wd button{padding:8px 0}
@@ -109,12 +109,11 @@ const DEF='{月日} 今日{班別}應到{應到}員 實到{人數}員 上哨人�
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),dn=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5),shiftDay=(s,n)=>new Date((dn(s)+n)*864e5).toISOString().slice(0,10),dow=s=>((dn(s)+4)%7+7)%7;
 // 一律預設夜班；中午以前算昨晚那一班
 const nowSlot=()=>{const d=new Date();if(d.getHours()<12)d.setDate(d.getDate()-1);return{date:ymd(d),shift:'N'}};
-let db=null,staff=[],staffOk=false,sigs=[],alias={},lastImg=null,months={},monthsOk=false,draft=null,ctl=null,cfg={},logs=[],{date,shift}=nowSlot(),cur=null,unsub=null,tab='day',eid=null,offs=[],unl=false,pend=0,delArm=false,noteT=0;
+let db=null,staff=[],staffOk=false,sigs=[],alias={},lastImg=null,months={},monthsOk=false,draft=null,ctl=null,cfg={},logs=[],{date,shift}=nowSlot(),cur=null,unsub=null,tab='day',eid=null,offs=[],pend=0,delArm=false;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 let chain=Promise.resolve();
 const write=f=>{if(!db){say('目前無法存檔，請重新開啟。');return Promise.resolve(false)}pend++;return chain=chain.then(f).then(()=>{say('');return true},e=>{console.error(e);say('沒有存成功，請檢查網路後再試一次。');return false}).finally(()=>pend--)};
-const id=()=>date+'-'+shift,saveCur=()=>{const k=id(),v=JSON.parse(JSON.stringify(cur));return write(()=>db.doc('days/'+k).set(v))};
-const flushNote=()=>{if(noteT){clearTimeout(noteT);noteT=0;saveCur()}};
+const id=()=>date+'-'+shift;
 const works=(p,d,s)=>{if(p.type!='R'||p.shift!=s)return false;if(p.mode=='C'){const c=p.on+p.off;return((dn(d)-dn(p.start))%c+c)%c<p.on}return!(p.offs||[]).includes(dow(d))};
 const has=v=>parseFloat(v)>0,rid=x=>'r_'+x.shift+'_'+x.name.replace(/[.\/\s]/g,''),need=()=>{const m=months[date.slice(0,7)];return+(m?.needDays?.[shift]?.[+date.slice(8)-1]||m?.['need'+shift]||cfg['need'+shift])||0};
 // 機動每天會換，一律不預設；有當月班表，正班就照班表，沒有才用人員名單的休假設定。def 表示預設到班
@@ -129,23 +128,20 @@ const now_=()=>calc(date,shift,cur?.on||{});
 const report=c=>{const [y,m,d]=date.split('-'),j=a=>a.map(p=>p.name).join('、'),v={月日:`${+m}/${+d}`,日期:`${y}/${m}/${d}`,民國日期:`${y-1911}/${m}/${d}`,星期:WD[dow(date)],班別:shift=='D'?'日班':'晚班',人數:cn(c.r.length+c.f.length),應到:need()?cn(need()):'',名單:j([...c.r,...c.f]),正班:j(c.r.filter(p=>p.def)),機動:j(c.f),加班:j(c.x),未到:j(c.a),備註:(cur?.note||'').trim()};
  return(need()?cfg.tpl||DEF:(cfg.tpl||DEF).replace(/應到\{應到\}員 ?/g,'')).split('\n').filter(l=>{const k=[...l.matchAll(/\{(.+?)\}/g)].filter(m=>m[1]in v);return!k.length||k.some(m=>v[m[1]]!=='')}).map(l=>l.replace(/\{(.+?)\}/g,(m,k)=>k in v?v[k]:m)).join('\n')};
 const chip=(p,on,abs)=>`<button data-p="${esc(p.id)}" aria-pressed="${on}"${abs?' class="abs"':''}>${esc(p.name)}${p.def===false&&p.tag&&!on?` <small>${esc(p.tag)}</small>`:''}</button>`;
-// 已複製過、或已經過去的班次會鎖住；按「修改」後的變動，要再按複製才會存
-const past=()=>{const d=new Date();if(shift=='N'&&d.getHours()<12)d.setDate(d.getDate()-1);return date<ymd(d)},closed=()=>!!cur&&(!!cur.sent||past()),locked=()=>closed()&&!unl;
-const draw=()=>{const lk=locked(),sn=lk&&cur.sent&&cur.snap,c=now_(),n=sn?sn.n:c.r.length+c.f.length,ready=staffOk&&monthsOk&&cur,nd=sn?sn.nd:need(),[,m,d]=date.split('-');
+const draw=()=>{const c=now_(),o=cur?.on||{},n=c.r.length+c.f.length,ready=staffOk&&monthsOk&&cur,nd=need(),[,m,d]=date.split('-');
  $('band').className=shift=='N'?'n':'';$('dlabel').textContent=`${+m}月${+d}日 到班回報`;$('wd1').textContent=`，星期${WD[dow(date)]}`+(shift=='N'?'夜班':'日班');$('dt').value=date;
  all('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==shift));
  const ns=nowSlot();$('now').style.visibility=ns.date==date&&ns.shift==shift?'hidden':'visible';
  $('num').textContent=ready?n:'–';$('sub').textContent=!ready?'讀取中':nd&&n<nd?`應到 ${nd}，還缺 ${nd-n}`:nd&&n>nd?`應到 ${nd}，多 ${n-nd}`:nd?`應到 ${nd}，已到齊`:`正班 ${c.r.length}，機動 ${c.f.length}`+(c.x.length?`（加班 ${c.x.length}）`:'');
  const none=staffOk&&monthsOk&&!staff.length&&!Object.keys(months).length;$('empty').hidden=!none;$('one').hidden=none||!ready;
- $('reg').innerHTML=(sn?sn.reg.map(p=>chip({id:'',name:p.name,def:!p.tag,tag:p.tag},p.on,!p.on&&!p.tag)):c.reg.map(p=>chip(p,c.is(p),p.def&&!c.is(p)))).join('');$('regno').hidden=!!(sn?sn.reg:c.reg).length;$('one').classList.toggle('lock',!!lk);$('hint').textContent=lk?(cur.sent?'已回報，鎖定':'已過去，鎖定'):'點名字切換到班／未到';
+ $('reg').innerHTML=c.reg.map(p=>chip(p,c.is(p),p.def&&!c.is(p))).join('');$('regno').hidden=!!c.reg.length;
  const q=$('q').value.trim();$('q').hidden=c.flo.length<9;const fl=c.flo.filter(p=>p.plan||c.is(p)||$('q').hidden||p.name.includes(q));
- $('fsel').innerHTML=(sn?sn.flo.map(n=>chip({id:'',name:n},true)):(lk?c.f:c.flo).map(p=>chip(p,c.is(p)))).join('');
+ $('fsel').innerHTML=c.flo.map(p=>chip(p,c.is(p))).join('');
  const rs=shift=='N'?'D':'N',rd=shift=='N'?shiftDay(date,1):date,q2=calc(rd,rs,{}),rn=q2.r.map(p=>p.name).join('、');$('relief').innerHTML=`<b>${shift=='N'?'明早':'今晚'}接班</b> <span class="mut">${+rd.slice(5,7)}/${+rd.slice(8)} ${rs=='D'?'日班':'夜班'}正班，照班表 ›</span><br>${esc(rn||'還沒有班表')}`;
- {const pl=c.flo.filter(p=>p.plan).map(p=>p.name).join('、');$('plan').textContent=pl?`班表上這一班排：${pl}`:'';$('plan').hidden=!pl;$('fhint').textContent=lk?((sn?sn.flo:c.f).length?'':'沒有機動'):!c.flo.length?'還沒有名單，請到「人員」新增':pl?`點名字加入（班表排 ${pl}）`:'點名字加入'}
- $('flo').innerHTML=fl.map(p=>chip(p,c.is(p))).join('');$('flono').hidden=!!fl.length;$('more').hidden=lk||c.flo.length<13;
+ {const pl=c.flo.filter(p=>p.plan).map(p=>p.name).join('、');$('plan').textContent=pl?`班表上這一班排：${pl}`:'';$('plan').hidden=!pl;$('fhint').textContent=!c.flo.length?'還沒有名單，請到「人員」新增':pl?`點名字加入（班表排 ${pl}）`:'點名字加入'}
+ $('flo').innerHTML=fl.map(p=>chip(p,c.is(p))).join('');$('flono').hidden=!!fl.length;$('more').hidden=c.flo.length<13;
  if(document.activeElement!=$('note'))$('note').value=cur?.note||'';
- const t=lk&&cur.sent?cur.text:report(c);$('txt').textContent=t;$('sent').textContent=unl&&closed()?'修改中，按複製才會存':cur?.sent?`${tm(cur.sent)} 已複製`:lk?'這一班沒有複製過':'';
- $('note').hidden=lk;$('edit').hidden=!closed();$('edit').textContent=unl?'取消':'修改';if(!$('copy').dataset.busy)$('copy').textContent=lk&&cur.sent?'再複製一次':unl&&closed()?'複製並更新':'複製回報'};
+ const t=report(c);$('txt').textContent=t;const s=cur?.sent;$('sent').textContent=!s?'':cur.text==t?`${tm(s)} 已複製`:`${tm(s)} 複製過，內容看紀錄`};
 const tm=s=>{const d=new Date(s);return`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const rest=p=>p.type=='F'?'':p.mode=='C'?`做${p.on}休${p.off}`:p.offs?.length?'休'+[...p.offs].sort((a,b)=>(a||7)-(b||7)).map(i=>WD[i]).join('、'):'未設休假日';
 const drawStaff=()=>{const g=[['正班，日班',p=>p.type=='R'&&p.shift=='D'],['正班，夜班',p=>p.type=='R'&&p.shift=='N'],['機動',p=>p.type=='F']];$('cnt').textContent=staffOk?`共 ${staff.length} 人，點名字可以修改`:'讀取中';
@@ -157,28 +153,24 @@ const drawRegs=()=>{const m={};for(const k of Object.keys(months).sort())for(con
  const L=Object.entries(m).sort((a,b)=>a[1].sh==b[1].sh?0:a[1].sh=='N'?-1:1);$('regs').hidden=!L.length;$('reglist').innerHTML=L.map(([n,e])=>`<button class="p" data-n="${esc(n)}"><b>${esc(n)}</b><span class="mut">${e.sh=='N'?'夜班':'日班'}，${esc([...e.ks].join('、'))}　修改</span></button>`).join('')};
 // 改名：所有月班表、每日點選、圖樣和更正紀錄一起換
 const rename=async(a,b)=>{const hit=Object.entries(months).filter(([,m])=>m.rows.some(x=>x.name==a));for(const[k,m]of hit)for(const x of m.rows)if(x.name==a&&m.rows.some(y=>y!=x&&y.name==b&&y.shift==x.shift))return`${k.replace('-','年')}月同一班已經有「${b}」，請確認是不是不同人。`;
- flushNote();await chain;let days;try{days=await new Promise((ok,no)=>{let un,done=false;un=db.collection('days').onSnapshot(s=>{if(done||s.metadata?.fromCache)return;done=true;ok(s.docs.map(d=>({id:d.id,v:d.data()})));queueMicrotask(()=>un?.())},no);setTimeout(()=>no(Error('timeout')),8000)})}catch(e){console.error(e);return'讀不到資料，請檢查網路後再試一次。'}
- const al={...alias,[a]:b};delete al[b];const ks=['D','N'].map(q=>[rid({shift:q,name:a}),rid({shift:q,name:b})]),dd=days.filter(d=>ks.some(([o])=>Object.hasOwn(d.v.on||{},o)));
- const ok=await write(()=>Promise.all([...hit.map(([k,m])=>db.doc('months/'+k).set({...m,rows:m.rows.map(x=>x.name==a?{...x,name:b}:x)})),...dd.map(d=>{const on={...d.v.on};for(const[o,n]of ks)if(Object.hasOwn(on,o)){on[n]=on[o];delete on[o]}return db.doc('days/'+d.id).set({...d.v,on})}),db.doc('names/main').set({alias:al,list:sigs.map(x=>x.name==a?{...x,name:b}:x)})]));
+ await chain;
+ const al={...alias,[a]:b};delete al[b];
+ const ok=await write(()=>Promise.all([...hit.map(([k,m])=>db.doc('months/'+k).set({...m,rows:m.rows.map(x=>x.name==a?{...x,name:b}:x)})),db.doc('names/main').set({alias:al,list:sigs.map(x=>x.name==a?{...x,name:b}:x)})]));
  if(!ok)return'沒有存成功，請再試一次。';open(date,shift);return''};
 const drawMonths=()=>{drawRegs();$('months').innerHTML=Object.keys(months).sort().reverse().map(k=>`<button class="p" data-m="${esc(k)}"><b>${esc(k.replace('-','年'))}月</b><span class="mut">${months[k].rows.length} 人　查看或修改</span></button>`).join('')};
-const drawLog=()=>{$('log').innerHTML=logs.length?logs.map((l,i)=>`<section class="log"><pre>${esc(l.text)}</pre><div class="row sp"><span class="mut">${esc(tm(l.sent))} 複製</span><span class="row"><button data-lc="${i}">複製</button><button data-lo="${i}">打開</button></span></div></section>`).join(''):'<p class="mut" style="padding:20px 0">還沒有紀錄。</p>'};
+const drawLog=()=>{$('log').innerHTML=logs.length?logs.map((l,i)=>`<section class="log"><pre>${esc(l.text)}</pre><div class="row sp"><span class="mut">${esc(tm(l.sent))} 複製</span><span class="row"><button data-lc="${i}">複製</button></span></div></section>`).join(''):'<p class="mut" style="padding:20px 0">還沒有紀錄。</p>'};
 const drawCfg=()=>{if($('t-set').contains(document.activeElement))return;$('needD').value=cfg.needD||'';$('needN').value=cfg.needN||'';$('tpl').value=cfg.tpl||DEF};
 const show=t=>{tab=t;all('.tab').forEach(e=>e.hidden=e.id!='t-'+t);all('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t==(t=='rev'?'staff':t)));scrollTo(0,0)};
 const fail=e=>{console.error(e);say('讀不到資料，請檢查網路後重新開啟。')};
-const open=(d,s)=>{flushNote();unl=false;unsub?.();date=d;shift=s;cur=null;$('note').blur();draw();if(!db)return;const k=id();
- unsub=db.doc('days/'+k).onSnapshot(x=>{if(k!=id()||pend||noteT||unl)return;if(!x.exists&&x.metadata?.fromCache&&!cur)return;const v=x.exists?x.data():{};cur={...v,date,shift,on:{...(v.on||{})},note:v.note||''};draw()},fail)};
-const toggle=e=>{const b=e.target.closest('[data-p]');if(!b||!cur||locked())return;const c=now_(),p=[...c.reg,...c.flo].find(x=>x.id==b.dataset.p);if(!p)return;const k=p.id;if(p.def){if(cur.on[k]===false)delete cur.on[k];else cur.on[k]=false}else if(cur.on[k])delete cur.on[k];else cur.on[k]=true;draw();if(!unl)saveCur()};
+const open=(d,s)=>{unsub?.();date=d;shift=s;cur=null;$('note').blur();$('note').value='';if(!db){draw();return}cur={on:{},note:''};draw();const k=id(),mine=cur;
+ unsub=db.doc('days/'+k).onSnapshot(x=>{if(cur!=mine)return;const v=x.exists?x.data():{};cur.sent=v.sent;cur.text=v.text;draw()},fail)};
+const toggle=e=>{const b=e.target.closest('[data-p]');if(!b||!cur)return;const c=now_(),p=[...c.reg,...c.flo].find(x=>x.id==b.dataset.p);if(!p)return;const k=p.id;if(p.def){if(cur.on[k]===false)delete cur.on[k];else cur.on[k]=false}else if(cur.on[k])delete cur.on[k];else cur.on[k]=true;draw()}; // 只留在畫面上，換天就回到班表
 $('relief').onclick=()=>open(shift=='N'?shiftDay(date,1):date,shift=='N'?'D':'N');$('more').onclick=()=>{$('q').value='';draw();$('pick').showModal()};$('pickok').onclick=()=>$('pick').close();
 for(const i of['reg','fsel','flo'])$(i).onclick=toggle;
 const clip=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}};
 const flash=(b,t)=>{const o=b.dataset.o||=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1600)};
-const busy=t=>{const b=$('copy');b.dataset.busy=1;b.textContent=t;setTimeout(()=>{delete b.dataset.busy;draw()},1600)};
-$('copy').onclick=async()=>{if(!cur)return;if(locked()){busy(await clip($('txt').textContent)?'已複製':'複製失敗，請長按文字複製');return}
- clearTimeout(noteT);noteT=0;const c=now_(),t=report(c),k=id(),ok=await clip(t);if(k!=id())return;busy(ok?'已複製':'複製失敗，請長按文字複製');if(!ok)return;
- cur.text=t;cur.sent=Date.now();cur.snap={n:c.r.length+c.f.length,nd:need(),reg:c.reg.map(p=>({name:p.name,on:c.is(p),tag:p.def?'':p.tag||'休'})),flo:c.f.map(p=>p.name)};unl=false;draw();saveCur()};
-$('edit').onclick=()=>{if(unl)open(date,shift);else{unl=true;draw()}};
-$('note').oninput=()=>{if(!cur)return;cur.note=$('note').value;clearTimeout(noteT);noteT=0;if(!unl)noteT=setTimeout(()=>{noteT=0;saveCur()},700);draw()};
+$('copy').onclick=async()=>{if(!cur)return;const t=report(now_()),k=id(),v={date,shift,text:t,sent:Date.now()},ok=await clip(t);flash($('copy'),ok?'已複製':'複製失敗，請長按文字複製');if(ok)write(()=>db.doc('days/'+k).set(v))};
+$('note').oninput=()=>{if(!cur)return;cur.note=$('note').value;draw()};
 $('q').oninput=draw;$('prev').onclick=()=>open(shiftDay(date,-1),shift);$('next').onclick=()=>open(shiftDay(date,1),shift);
 $('dt').onchange=()=>{if($('dt').value)open($('dt').value,shift);else draw()};all('[data-s]').forEach(b=>b.onclick=()=>open(date,b.dataset.s));$('now').onclick=()=>{const n=nowSlot();open(n.date,n.shift)};
 all('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));$('goadd').onclick=()=>show('staff');
@@ -197,7 +189,7 @@ $('e-save').onclick=async()=>{const p=staff.find(x=>x.id==eid),n=$('e-name').val
 $('e-up').onclick=async()=>{const p=staff.find(x=>x.id==eid);if(!p)return;const g=staff.filter(x=>x.type==p.type&&x.shift==p.shift),q=g[g.indexOf(p)-1];if(!q){$('e-err').textContent='已經是第一位。';return}
  const a=p.ord,b=q.ord;if(await write(()=>Promise.all([db.doc('staff/'+p.id).update({ord:b}),db.doc('staff/'+q.id).update({ord:a})])))$('e-err').textContent='已往前一位。'};
 $('e-del').onclick=async()=>{if(!delArm){delArm=true;$('e-del').textContent='確定刪除？';return}const k=eid;if(await write(()=>db.doc('staff/'+k).delete()))$('ed').close()};
-$('log').onclick=async e=>{const c=e.target.closest('[data-lc]'),o=e.target.closest('[data-lo]');if(c)flash(c,await clip(logs[c.dataset.lc].text)?'已複製':'失敗');if(o){const l=logs[o.dataset.lo];open(l.date,l.shift);show('day')}};
+$('log').onclick=async e=>{const c=e.target.closest('[data-lc]');if(c)flash(c,await clip(logs[c.dataset.lc].text)?'已複製':'失敗');};
 $('savecfg').onclick=async()=>{const v={needD:parseInt($('needD').value)||0,needN:parseInt($('needN').value)||0,tpl:$('tpl').value.trim()||DEF};if(await write(()=>db.doc('config/main').set(v))){cfg=v;draw();flash($('savecfg'),'已儲存')}};$('deftpl').onclick=()=>{$('tpl').value=DEF};
 const dim=ym=>{const[y,m]=ym.split('-');return new Date(Date.UTC(+y,+m,0)).getUTCDate()};
 const problems=()=>{const d=draft,n=dim(d.ym),P=new Set,D=new Set,t=[];let any=false;
@@ -301,13 +293,13 @@ const load=async(f,ai)=>{if($('file').disabled)return;$('file').disabled=$('ai')
  try{const d=await(ai?readImg(f):/\.xl\w+$/i.test(f.name)?readXls(f):readLocal(f));$('upmsg').textContent='';$('ai').hidden=true;d.rows.forEach(x=>x.name=fixName(x.name));review(d)}catch(e){console.error(e);$('upmsg').textContent=e?.say||(e?.code=='rate_limited'?'目前用量已滿，請晚點再試，或改傳 Excel。':e?.code=='not_granted'?'沒有取得讀圖的許可。再按一次並選允許，或改傳 Excel。':'沒有讀成功，請再試一次，或改傳 Excel。')}
  ctl=null;$('file').disabled=$('ai').disabled=false;$('up').style.opacity=1};
 $('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)load(f)};$('ai').onclick=()=>lastImg&&load(lastImg,true);
+
 let inc=null;
-$('bk').onclick=async()=>{flushNote();await chain;const d=new Date(),name=`duty-backup-${ymd(d)}.json`,t=JSON.stringify({app:'duty',v:1,at:d.toISOString(),docs:store.get()}),f=new File([t],name,{type:'application/json'});
+$('bk').onclick=async()=>{await chain;const d=new Date(),name=`duty-backup-${ymd(d)}.json`,t=JSON.stringify({app:'duty',v:1,at:d.toISOString(),docs:store.get()}),f=new File([t],name,{type:'application/json'});
  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});$('bkmsg').textContent='備份檔已交給你選的位置。'}else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);$('bkmsg').textContent='備份檔已下載。'}}catch(e){$('bkmsg').textContent=e.name=='AbortError'?'已取消備份。':'備份沒有成功，請再試一次。'}};
 $('rs').onchange=async()=>{const f=$('rs').files[0];$('rs').value='';$('rsok').hidden=true;inc=null;if(!f)return;try{const j=JSON.parse(await f.text()),o=j.docs,ks=Object.keys(o||{});if(j.app!='duty'||!ks.length||ks.some(k=>!/^(months|staff|days|names|config)\/[^/]+$/.test(k)||typeof o[k]!='object'||!o[k])||ks.some(k=>k.startsWith('months/')&&!(/^months\/\d{4}-\d{2}$/.test(k)&&Array.isArray(o[k].rows)&&o[k].rows.every(x=>typeof x.name=='string'&&Array.isArray(x.days)))))throw 0;
  inc=o;const c=p=>ks.filter(k=>k.startsWith(p)).length;$('bkmsg').textContent=`備份檔有 ${c('months/')} 個月班表、${c('staff/')} 位手動名單。還原會取代手機裡現在的資料。`;$('rsok').hidden=false}catch{$('bkmsg').textContent='這不是到班回報的備份檔。'}};
-$('rsok').onclick=async()=>{if(!inc)return;clearTimeout(noteT);noteT=0;await chain;try{store.replace(inc);location.reload()}catch{$('bkmsg').textContent='還原沒有成功，原本的資料沒有變。'}};
-addEventListener('pagehide',flushNote);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNote()});
+$('rsok').onclick=async()=>{if(!inc)return;await chain;try{store.replace(inc);location.reload()}catch{$('bkmsg').textContent='還原沒有成功，原本的資料沒有變。'}};
 const start=async h=>{if(h?.draft)draft=h.draft;else if(h?.tab=='rev')h.tab='staff';if(h?.tab){date=h.date;shift=h.shift}drawCfg();show(h?.tab||'day');draw();drawStaff();drawLog();if(draft)drawRev();if(h?.paste)$('paste').value=h.paste;if(h?.cfg)[$('needD').value,$('needN').value,$('tpl').value]=h.cfg;
  const timer=setTimeout(()=>{if(!staffOk)say('讀取比較久，請檢查網路或重新開啟。')},10000);
  db=await(window.claude?.use?.('db')??null);if(!db){clearTimeout(timer);say('目前無法讀取和存檔，請重新開啟。');return}
