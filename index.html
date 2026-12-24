@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>到班回報</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="到班回報"><meta name="theme-color" content="#173a63">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e9f2fa);--mut:light-dark(#4d6076,#a3b7ca);--line:light-dark(#c9d8e5,#2b4159);--soft:light-dark(#e8f4fc,#14273c);--on:light-dark(#10223a,#4fb3e8);--onink:light-dark(#fff,#0b1726);--hot:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+.w{max-width:720px;margin:auto;padding:0 16px}h1,h2,p{margin:0}h2{font-size:19px;line-height:1.3}
+section{padding:20px 0}section+section{border-top:1px solid var(--line)}
+button,input,select,textarea{font:inherit;color:inherit}button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;cursor:pointer}
+input,select,textarea{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.main{background:var(--hot);border-color:var(--hot);color:#10223a;font-weight:700}.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.chips button{font-size:17px;padding:8px 6px;overflow-wrap:anywhere}.chips [aria-pressed=true],.seg [aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:700}
+.chips .abs{text-decoration:line-through;color:var(--mut);border-style:dashed}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 4px}label{display:block;margin-top:14px;font-size:14px;color:var(--mut)}label>*{margin-top:4px;color:var(--ink);font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tab:not(#t-day){padding-top:env(safe-area-inset-top)}#ai{display:none!important}</style></head><body>
+<p id="msg" class="w" role="status" hidden style="background:var(--hot);color:#10223a;padding-block:10px;font-weight:700"></p>
+<div id="t-day" class="tab">
+<style>
+#t-day{display:flex;flex-direction:column;min-height:calc(100dvh - 58px - env(safe-area-inset-bottom))}
+#band{background:#4fb3e8;color:#10223a;padding:calc(8px + env(safe-area-inset-top)) 0 8px}#band.n{background:#173a63;color:#fff}
+#band button,#band input{background:transparent;border-color:currentColor;color:inherit}#band input{color-scheme:light}#band.n input{color-scheme:dark}
+#band .seg [aria-pressed=true]{background:#fff;color:#10223a;border-color:#fff}#band .row{flex-wrap:nowrap;gap:6px}
+#prev,#next{padding:0;width:40px;flex:none}#dt{flex:1;padding:4px;text-align:center}#band .seg{flex:none;gap:4px}#band .seg button{padding:0 10px}
+#num{font-size:48px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#sum{flex:1;font-size:15px;line-height:1.3}#sum b{display:block;font-size:17px}
+#one{flex:1;display:flex;flex-direction:column;gap:9px;padding-block:10px;width:100%}#one h2{font-size:16px}#one .chips{margin-top:5px;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}#more{margin:-10px 0}#fsel{max-height:152px;overflow-y:auto}#one small{font-size:13px;color:light-dark(#c2271a,#ff9d92)}#one .chips:empty{display:none}#one .chips button{font-size:16px;padding:4px 2px}
+#relief{display:block;width:100%;text-align:start;background:var(--soft);border:0;padding:8px 12px;font-size:15px;line-height:1.45}
+#txt{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.45}#send{display:flex;gap:8px;margin-top:auto;position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--bg);padding:4px 0;margin-bottom:-6px}#send input{flex:1}#send button{flex:1.2;font-size:17px;min-height:48px}
+</style>
+<header id="band"><h1 id="dlabel" style="position:absolute;width:1px;height:1px;overflow:hidden">到班回報</h1><div class="w">
+<div class="row"><button id="prev" aria-label="前一天">‹</button><input id="dt" type="date" aria-label="日期"><button id="next" aria-label="後一天">›</button><div class="seg"><button data-s="N">夜班</button><button data-s="D">日班</button></div></div>
+<div class="row" style="margin-top:8px"><span id="num">–</span><div id="sum"><b>員到班<span id="wd1"></span></b><span id="sub">讀取中</span></div><button id="now">回今晚</button></div>
+</div></header>
+<div class="w" id="empty" style="width:100%" hidden><section><h2>先上傳班表或新增人員</h2><p class="mut" style="margin:6px 0 12px">上傳月班表後，每天會自動帶入當班的人。</p><button class="main" id="goadd">前往人員</button></section></div>
+<div class="w" id="one">
+<div id="sr"><div class="row sp"><h2>正班</h2><span class="mut">點名字切換到班／未到</span></div><div id="reg" class="chips"></div><p id="regno" class="mut" hidden>沒有排到正班。如果這個月還沒上傳班表，請到「人員」上傳。</p></div>
+<div id="sf"><div class="row sp"><h2>機動</h2><span class="mut" id="fhint" style="flex:1"></span><button id="more" style="border:0;background:none;padding:4px 0;font-size:14px;text-decoration:underline">搜尋</button></div><div id="fsel" class="chips"></div></div>
+<div id="sx"><div class="row sp"><h2>回報內容</h2><span id="sent" class="mut"></span></div><div id="txt" style="margin-top:5px"></div></div>
+<button id="relief"></button>
+<div id="send"><input id="note" autocomplete="off" placeholder="備註" aria-label="備註"><button class="main" id="copy">複製回報</button></div>
+</div></div>
+<dialog id="ren"><h2>修改名字</h2><p class="mut" id="n-info" style="margin-top:6px"></p><label>正確的名字<input id="n-name" autocomplete="off"></label><p class="mut" style="margin-top:8px">會記住這次更正。下次上傳的班表如果還是舊的寫法，會自動換成正確的名字。已複製過的回報紀錄不會變。</p><p id="n-err" role="alert" style="font-weight:700;margin-top:10px"></p><div class="row" style="margin-top:10px"><button class="main" id="n-save" style="flex:2">全部更正</button><button id="n-x" style="flex:1">取消</button></div></dialog>
+<dialog id="pick"><div class="row sp"><h2>搜尋機動</h2><button class="main" id="pickok">完成</button></div><input id="q" type="search" placeholder="搜尋機動人員" aria-label="搜尋機動人員" style="margin-top:12px"><p id="plan" class="mut" style="margin-top:10px"></p><div id="flo" class="chips"></div><p id="flono" class="mut" hidden style="margin-top:10px">沒有符合的機動人員，請到「人員」新增。</p></dialog>
+<div id="t-staff" class="tab w" hidden>
+<style>.p{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0}.p b{font-size:18px}.p span{text-align:end}</style>
+<section><h2 style="font-size:26px">人員名單</h2><p class="mut" id="cnt"></p></section>
+<section><h2>月班表</h2><p class="mut" style="margin:4px 0 12px">可以用 Excel 或整張班表的截圖，直接在手機上讀，不會傳出去。核對後才會存。</p>
+<label for="file" id="up" class="main" style="display:block;text-align:center;border-radius:10px;padding:11px;margin:0;font-size:16px;cursor:pointer">上傳班表</label><input id="file" type="file" accept="image/*,.xlsx,.xls,.xlsm" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0">
+<p id="upmsg" role="status" style="margin-top:10px;font-weight:700"></p><button id="ai" hidden style="margin-top:8px;width:100%">改用 Claude 讀這張（會用到用量）</button><div id="months"></div></section>
+<section id="regs" hidden><h2>正班名單</h2><p class="mut" style="margin-top:4px">名字有錯就點它。改一次，每個月的班表都會一起換。</p><div id="reglist"></div></section>
+<section><details><summary style="font-size:19px;font-weight:700;padding:6px 0;cursor:pointer">手動新增人員</summary>
+<label>一次加入多人（一行一個名字）<textarea id="paste" rows="3"></textarea></label>
+<label>加入為<select id="ptype"><option value="F">機動</option><option value="RD">正班，日班</option><option value="RN">正班，夜班</option></select></label>
+<button class="main" id="add" style="margin-top:12px;width:100%">加入名單</button></details></section>
+<div id="lists"></div></div>
+<div id="t-rev" class="tab w" hidden>
+<style>#grid{border-collapse:collapse;font-size:15px}#grid td,#grid th{border:1px solid var(--line);padding:0;text-align:center;font-weight:400}#grid thead th{min-width:40px;padding:4px 0;background:var(--soft)}#grid .name{position:sticky;left:0;width:92px;min-width:92px;background:var(--bg);z-index:1}#grid .name input{border:0;border-radius:0;padding:4px 6px;font-weight:700}#grid select{border:0;width:86px;padding:4px}#grid td button{width:40px;border:0;border-radius:0;padding:0}#grid .off{color:light-dark(#c2271a,#ff9d92);background:var(--soft)}#grid .bad,#grid .bad input{background:var(--hot)!important;color:#10223a}#chk{margin:14px 0;padding:12px 14px;border-radius:10px;background:var(--soft)}#chk ul{margin:6px 0 0;padding-left:20px}</style>
+<section><h2 style="font-size:26px">核對班表</h2><p class="mut">點格子可以切換上班、休、空白。名字可以直接改。</p>
+<div class="row" style="flex-wrap:nowrap"><label style="flex:2">月份<input id="r-ym" type="month"></label><label style="flex:1">日班應到<input id="r-nd" inputmode="numeric"></label><label style="flex:1">夜班應到<input id="r-nn" inputmode="numeric"></label></div>
+<div id="chk" role="status"></div><div class="scroll" style="overflow-x:auto"><table id="grid"></table></div>
+<button id="r-add" style="margin-top:12px">加一列</button>
+<div class="row" style="margin-top:16px"><button class="main" id="r-save" style="flex:2">確認並儲存</button><button id="r-x" style="flex:1">取消</button></div><button id="r-del" style="margin-top:8px;width:100%" hidden>刪除這個月的班表</button></section></div>
+<div id="t-log" class="tab w" hidden><style>.log pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:4px 0 10px}</style><section><h2 style="font-size:26px">回報紀錄</h2><p class="mut">按過「複製回報」的班次，最近 60 筆</p></section><div id="log"></div></div>
+<div id="t-set" class="tab w" hidden><section><h2 style="font-size:26px">設定</h2>
+<label>日班應到人數（可不填）<input id="needD" inputmode="numeric"></label><label>夜班應到人數（可不填）<input id="needN" inputmode="numeric"></label>
+<label>回報格式<textarea id="tpl" rows="4"></textarea></label>
+<p class="mut" style="margin-top:8px">可用的欄位：{月日} {日期} {民國日期} {星期} {班別} {人數} {應到} {名單} {正班} {機動} {加班} {未到} {備註}。欄位沒有內容時，那一行會自動省略。</p>
+<div class="row" style="margin-top:12px"><button class="main" id="savecfg" style="flex:1">儲存設定</button><button id="deftpl">還原預設格式</button></div></section>
+<section><h2>備份</h2><p class="mut" style="margin:4px 0 12px">資料只存在這支手機。刪掉主畫面圖示，資料會一起消失，改完班表記得備份。</p><div class="row"><button id="bk" class="main" style="flex:1">備份到檔案</button><label for="rs" style="flex:1;margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--ink);font-size:16px;cursor:pointer">從備份檔還原</label><input id="rs" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0"></div><p id="bkmsg" role="status" style="margin-top:10px;font-weight:700"></p><button id="rsok" class="main" hidden style="width:100%;margin-top:8px">確定還原</button><p class="mut" style="margin-top:16px">版本 2</p></section></div>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}nav div{max-width:720px;margin:auto;display:flex;gap:4px}nav button{flex:1;border:0;padding:8px 2px}nav [aria-current=true]{background:var(--soft);font-weight:700}
+dialog{border:0;border-radius:16px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}#wd button{padding:8px 0}
+</style>
+<nav><div><button data-t="day">回報</button><button data-t="staff">人員</button><button data-t="log">紀錄</button><button data-t="set">設定</button></div></nav>
+<dialog id="ed"><h2>編輯人員</h2>
+<label>姓名<input id="e-name" autocomplete="off"></label>
+<label>類別<select id="e-type"><option value="R">正班</option><option value="F">機動</option></select></label>
+<div id="e-reg"><label>班別<select id="e-shift"><option value="D">日班</option><option value="N">夜班</option></select></label>
+<label>休假方式<select id="e-mode"><option value="W">每週固定休哪幾天</option><option value="C">做幾天休幾天</option></select></label>
+<div id="e-w"><p class="mut" style="margin:14px 0 4px">點選休假日</p><div class="seg" id="wd"></div></div>
+<div id="e-c"><div class="row" style="flex-wrap:nowrap"><label style="flex:1">做幾天<input id="e-on" inputmode="numeric"></label><label style="flex:1">休幾天<input id="e-off" inputmode="numeric"></label></div><label>某次連續上班的第一天<input id="e-start" type="date"></label></div></div>
+<p id="e-err" style="color:var(--ink);font-weight:700;margin-top:10px" role="alert"></p>
+<button class="main" id="e-save" style="width:100%;margin-top:8px">儲存</button>
+<div class="row" style="margin-top:8px"><button id="e-up" style="flex:1">往前排</button><button id="e-del" style="flex:1">刪除</button><button id="e-x" style="flex:1">取消</button></div></dialog>
+<script>
+// 手機版：資料存在這支手機的 localStorage，不連線到任何地方
+{
+const K='duty.v1',subs=new Set;let S={};let bad=false;try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){bad=true}
+const copy=v=>JSON.parse(JSON.stringify(v)),save=n=>{if(bad)throw Error('unreadable');localStorage.setItem(K,JSON.stringify(n));S=n;subs.forEach(f=>f())},snap=k=>({id:k.slice(k.indexOf('/')+1),exists:k in S,data:()=>k in S?copy(S[k]):undefined,metadata:{fromCache:false}});
+const watch=(f,sig)=>{let last;const g=()=>{const n=sig();if(n===last)return;last=n;f()};subs.add(g);queueMicrotask(g);return()=>subs.delete(g)};
+const col=(c,o,l)=>({orderBy:f=>col(c,f,l),limit:n=>col(c,o,n),onSnapshot(f,err){if(bad){queueMicrotask(()=>err?.(Error('unreadable')));return()=>{}}const get=()=>{let a=Object.keys(S).filter(k=>k.startsWith(c+'/')&&(!o||S[k][o]));if(o)a.sort((x,y)=>S[y][o]-S[x][o]);return l?a.slice(0,l):a};return watch(()=>f({docs:get().map(snap),metadata:{fromCache:false}}),()=>JSON.stringify(get().map(k=>[k,S[k]])))}});
+const db={collection:c=>col(c),doc:k=>({set:async v=>save({...S,[k]:copy(v)}),update:async v=>save({...S,[k]:{...S[k],...copy(v)}}),delete:async()=>{const n={...S};delete n[k];save(n)},onSnapshot:f=>watch(()=>f(snap(k)),()=>JSON.stringify(S[k])??'')})};
+window.claude={use:async n=>n=='db'?db:null};window.store={get:()=>S,replace:save};
+navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+{
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],WD='日一二三四五六',pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DEF='{月日} 今日{班別}應到{應到}員 實到{人數}員 上哨人員 {名單}。\n備註：{備註}';
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),dn=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5),shiftDay=(s,n)=>new Date((dn(s)+n)*864e5).toISOString().slice(0,10),dow=s=>((dn(s)+4)%7+7)%7;
+// 一律預設夜班；中午以前算昨晚那一班
+const nowSlot=()=>{const d=new Date();if(d.getHours()<12)d.setDate(d.getDate()-1);return{date:ymd(d),shift:'N'}};
+let db=null,staff=[],staffOk=false,sigs=[],alias={},lastImg=null,months={},monthsOk=false,draft=null,ctl=null,cfg={},logs=[],{date,shift}=nowSlot(),cur=null,unsub=null,tab='day',eid=null,offs=[],pend=0,delArm=false,noteT=0;
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+let chain=Promise.resolve();
+const write=f=>{if(!db){say('目前無法存檔，請重新開啟。');return Promise.resolve(false)}pend++;return chain=chain.then(f).then(()=>{say('');return true},e=>{console.error(e);say('沒有存成功，請檢查網路後再試一次。');return false}).finally(()=>pend--)};
+const id=()=>date+'-'+shift,saveCur=()=>{const k=id(),v=JSON.parse(JSON.stringify(cur));return write(()=>db.doc('days/'+k).set(v))};
+const flushNote=()=>{if(noteT){clearTimeout(noteT);noteT=0;saveCur()}};
+const works=(p,d,s)=>{if(p.type!='R'||p.shift!=s)return false;if(p.mode=='C'){const c=p.on+p.off;return((dn(d)-dn(p.start))%c+c)%c<p.on}return!(p.offs||[]).includes(dow(d))};
+const has=v=>parseFloat(v)>0,rid=x=>'r_'+x.shift+'_'+x.name.replace(/[.\/\s]/g,''),need=()=>{const m=months[date.slice(0,7)];return+(m?.needDays?.[shift]?.[+date.slice(8)-1]||m?.['need'+shift]||cfg['need'+shift])||0};
+// 機動每天會換，一律不預設；有當月班表，正班就照班表，沒有才用人員名單的休假設定。def 表示預設到班
+const calc=(date,shift,o)=>{const m=months[date.slice(0,7)],i=+date.slice(8)-1,F=staff.filter(p=>p.type=='F');let reg,flo;
+ if(m){const mine=m.rows.filter(x=>x.shift==shift),plan=new Set(mine.filter(x=>x.kind=='F'&&has(x.days[i])).map(x=>x.name));
+  // 正班全部列出，休假的人預設不選；機動只看人員名單，刪掉就不再出現
+  reg=mine.filter(x=>x.kind=='R').map(x=>({id:rid(x),name:x.name,def:has(x.days[i]),tag:x.days[i]||'休'}));flo=F.map(p=>({...p,def:false,plan:plan.has(p.name)})).sort((a,b)=>b.plan-a.plan)}
+ else{reg=staff.filter(p=>p.type=='R'&&p.shift==shift).map(p=>({...p,def:works(p,date,shift),tag:'休'}));flo=F}
+ const is=p=>p.def?o[p.id]!==false:!!o[p.id];return{reg,flo,is,r:reg.filter(is),a:reg.filter(p=>p.def&&!is(p)),f:flo.filter(is),x:reg.filter(p=>!p.def&&is(p))}};
+const cn=n=>{const d='零一二三四五六七八九';return n<10?d[n]:n<20?'十'+(n%10?d[n%10]:''):n<100?d[n/10|0]+'十'+(n%10?d[n%10]:''):String(n)};
+const now_=()=>calc(date,shift,cur?.on||{});
+const report=c=>{const [y,m,d]=date.split('-'),j=a=>a.map(p=>p.name).join('、'),v={月日:`${+m}/${+d}`,日期:`${y}/${m}/${d}`,民國日期:`${y-1911}/${m}/${d}`,星期:WD[dow(date)],班別:shift=='D'?'日班':'晚班',人數:cn(c.r.length+c.f.length),應到:need()?cn(need()):'',名單:j([...c.r,...c.f]),正班:j(c.r.filter(p=>p.def)),機動:j(c.f),加班:j(c.x),未到:j(c.a),備註:(cur?.note||'').trim()};
+ return(need()?cfg.tpl||DEF:(cfg.tpl||DEF).replace(/應到\{應到\}員 ?/g,'')).split('\n').filter(l=>{const k=[...l.matchAll(/\{(.+?)\}/g)].filter(m=>m[1]in v);return!k.length||k.some(m=>v[m[1]]!=='')}).map(l=>l.replace(/\{(.+?)\}/g,(m,k)=>k in v?v[k]:m)).join('\n')};
+const chip=(p,on,abs)=>`<button data-p="${esc(p.id)}" aria-pressed="${on}"${abs?' class="abs"':''}>${esc(p.name)}${p.def===false&&p.tag&&!on?` <small>${esc(p.tag)}</small>`:''}</button>`;
+const draw=()=>{const c=now_(),o=cur?.on||{},n=c.r.length+c.f.length,ready=staffOk&&monthsOk&&cur,nd=need(),[,m,d]=date.split('-');
+ $('band').className=shift=='N'?'n':'';$('dlabel').textContent=`${+m}月${+d}日 到班回報`;$('wd1').textContent=`，星期${WD[dow(date)]}`+(shift=='N'?'夜班':'日班');$('dt').value=date;
+ all('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==shift));
+ const ns=nowSlot();$('now').style.visibility=ns.date==date&&ns.shift==shift?'hidden':'visible';
+ $('num').textContent=ready?n:'–';$('sub').textContent=!ready?'讀取中':nd&&n<nd?`應到 ${nd}，還缺 ${nd-n}`:nd&&n>nd?`應到 ${nd}，多 ${n-nd}`:nd?`應到 ${nd}，已到齊`:`正班 ${c.r.length}，機動 ${c.f.length}`+(c.x.length?`（加班 ${c.x.length}）`:'');
+ const none=staffOk&&monthsOk&&!staff.length&&!Object.keys(months).length;$('empty').hidden=!none;$('one').hidden=none||!ready;
+ $('reg').innerHTML=c.reg.map(p=>chip(p,c.is(p),p.def&&!c.is(p))).join('');$('regno').hidden=!!c.reg.length;
+ const q=$('q').value.trim();$('q').hidden=c.flo.length<9;const fl=c.flo.filter(p=>p.plan||c.is(p)||$('q').hidden||p.name.includes(q));
+ $('fsel').innerHTML=c.flo.map(p=>chip(p,c.is(p))).join('');
+ const rs=shift=='N'?'D':'N',rd=shift=='N'?shiftDay(date,1):date,q2=calc(rd,rs,{}),rn=q2.r.map(p=>p.name).join('、');$('relief').innerHTML=`<b>${shift=='N'?'明早':'今晚'}接班</b> <span class="mut">${+rd.slice(5,7)}/${+rd.slice(8)} ${rs=='D'?'日班':'夜班'}正班，照班表 ›</span><br>${esc(rn||'還沒有班表')}`;
+ {const pl=c.flo.filter(p=>p.plan).map(p=>p.name).join('、');$('plan').textContent=pl?`班表上這一班排：${pl}`:'';$('plan').hidden=!pl;$('fhint').textContent=!c.flo.length?'還沒有名單，請到「人員」新增':pl?`點名字加入（班表排 ${pl}）`:'點名字加入'}
+ $('flo').innerHTML=fl.map(p=>chip(p,c.is(p))).join('');$('flono').hidden=!!fl.length;$('more').hidden=c.flo.length<13;
+ if(document.activeElement!=$('note'))$('note').value=cur?.note||'';
+ const t=report(c);$('txt').textContent=t;const s=cur?.sent;$('sent').textContent=!s?'':cur.text==t?`${tm(s)} 已複製`:'內容有改，請重新複製'};
+const tm=s=>{const d=new Date(s);return`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const rest=p=>p.type=='F'?'':p.mode=='C'?`做${p.on}休${p.off}`:p.offs?.length?'休'+[...p.offs].sort((a,b)=>(a||7)-(b||7)).map(i=>WD[i]).join('、'):'未設休假日';
+const drawStaff=()=>{const g=[['正班，日班',p=>p.type=='R'&&p.shift=='D'],['正班，夜班',p=>p.type=='R'&&p.shift=='N'],['機動',p=>p.type=='F']];$('cnt').textContent=staffOk?`共 ${staff.length} 人，點名字可以修改`:'讀取中';
+ $('lists').innerHTML=g.map(([t,f])=>[t,staff.filter(f)]).filter(x=>x[1].length).map(([t,a])=>`<section><h2>${t}（${a.length}）</h2>${a.map(p=>`<button class="p" data-e="${esc(p.id)}"><b>${esc(p.name)}</b><span class="mut">${esc(rest(p))}　修改</span></button>`).join('')}</section>`).join('')};
+// 每個名字最多記 3 種圖樣，新的在前
+const addSigs=rows=>{const out=[],n={},seen=new Set;for(const x of[...rows.filter(x=>x.sig).map(x=>({name:x.name,sig:x.sig})),...sigs]){const k=x.name+x.sig.v;if(seen.has(k)||(n[x.name]||0)>2)continue;seen.add(k);n[x.name]=(n[x.name]||0)+1;out.push(x)}return out};
+const fixName=n=>{for(let i=0;i<9&&Object.hasOwn(alias,n);i++)n=alias[n];return n};
+const drawRegs=()=>{const m={};for(const k of Object.keys(months).sort())for(const x of months[k].rows)if(x.kind=='R'){const e=m[x.name]||={ks:new Set,sh:x.shift};e.ks.add(+k.slice(5)+'月');e.sh=x.shift}
+ const L=Object.entries(m).sort((a,b)=>a[1].sh==b[1].sh?0:a[1].sh=='N'?-1:1);$('regs').hidden=!L.length;$('reglist').innerHTML=L.map(([n,e])=>`<button class="p" data-n="${esc(n)}"><b>${esc(n)}</b><span class="mut">${e.sh=='N'?'夜班':'日班'}，${esc([...e.ks].join('、'))}　修改</span></button>`).join('')};
+// 改名：所有月班表、每日點選、圖樣和更正紀錄一起換
+const rename=async(a,b)=>{const hit=Object.entries(months).filter(([,m])=>m.rows.some(x=>x.name==a));for(const[k,m]of hit)for(const x of m.rows)if(x.name==a&&m.rows.some(y=>y!=x&&y.name==b&&y.shift==x.shift))return`${k.replace('-','年')}月同一班已經有「${b}」，請確認是不是不同人。`;
+ flushNote();await chain;let days;try{days=await new Promise((ok,no)=>{let un,done=false;un=db.collection('days').onSnapshot(s=>{if(done||s.metadata?.fromCache)return;done=true;ok(s.docs.map(d=>({id:d.id,v:d.data()})));queueMicrotask(()=>un?.())},no);setTimeout(()=>no(Error('timeout')),8000)})}catch(e){console.error(e);return'讀不到資料，請檢查網路後再試一次。'}
+ const al={...alias,[a]:b};delete al[b];const ks=['D','N'].map(q=>[rid({shift:q,name:a}),rid({shift:q,name:b})]),dd=days.filter(d=>ks.some(([o])=>Object.hasOwn(d.v.on||{},o)));
+ const ok=await write(()=>Promise.all([...hit.map(([k,m])=>db.doc('months/'+k).set({...m,rows:m.rows.map(x=>x.name==a?{...x,name:b}:x)})),...dd.map(d=>{const on={...d.v.on};for(const[o,n]of ks)if(Object.hasOwn(on,o)){on[n]=on[o];delete on[o]}return db.doc('days/'+d.id).set({...d.v,on})}),db.doc('names/main').set({alias:al,list:sigs.map(x=>x.name==a?{...x,name:b}:x)})]));
+ if(!ok)return'沒有存成功，請再試一次。';open(date,shift);return''};
+const drawMonths=()=>{drawRegs();$('months').innerHTML=Object.keys(months).sort().reverse().map(k=>`<button class="p" data-m="${esc(k)}"><b>${esc(k.replace('-','年'))}月</b><span class="mut">${months[k].rows.length} 人　查看或修改</span></button>`).join('')};
+const drawLog=()=>{$('log').innerHTML=logs.length?logs.map((l,i)=>`<section class="log"><pre>${esc(l.text)}</pre><div class="row sp"><span class="mut">${esc(tm(l.sent))} 複製</span><span class="row"><button data-lc="${i}">複製</button><button data-lo="${i}">打開</button></span></div></section>`).join(''):'<p class="mut" style="padding:20px 0">還沒有紀錄。</p>'};
+const drawCfg=()=>{if($('t-set').contains(document.activeElement))return;$('needD').value=cfg.needD||'';$('needN').value=cfg.needN||'';$('tpl').value=cfg.tpl||DEF};
+const show=t=>{tab=t;all('.tab').forEach(e=>e.hidden=e.id!='t-'+t);all('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t==(t=='rev'?'staff':t)));scrollTo(0,0)};
+const fail=e=>{console.error(e);say('讀不到資料，請檢查網路後重新開啟。')};
+const open=(d,s)=>{flushNote();unsub?.();date=d;shift=s;cur=null;$('note').blur();draw();if(!db)return;const k=id();
+ unsub=db.doc('days/'+k).onSnapshot(x=>{if(k!=id()||pend||noteT)return;if(!x.exists&&x.metadata?.fromCache&&!cur)return;const v=x.exists?x.data():{};cur={...v,date,shift,on:{...(v.on||{})},note:v.note||''};draw()},fail)};
+const toggle=e=>{const b=e.target.closest('[data-p]');if(!b||!cur)return;const c=now_(),p=[...c.reg,...c.flo].find(x=>x.id==b.dataset.p);if(!p)return;const k=p.id;if(p.def){if(cur.on[k]===false)delete cur.on[k];else cur.on[k]=false}else if(cur.on[k])delete cur.on[k];else cur.on[k]=true;draw();saveCur()};
+$('relief').onclick=()=>open(shift=='N'?shiftDay(date,1):date,shift=='N'?'D':'N');$('more').onclick=()=>{$('q').value='';draw();$('pick').showModal()};$('pickok').onclick=()=>$('pick').close();
+for(const i of['reg','fsel','flo'])$(i).onclick=toggle;
+const clip=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}};
+const flash=(b,t)=>{const o=b.dataset.o||=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1600)};
+$('copy').onclick=async()=>{if(!cur)return;clearTimeout(noteT);noteT=0;const t=report(now_()),ok=await clip(t);flash($('copy'),ok?'已複製':'複製失敗，請長按文字複製');if(!ok)return;cur.text=t;cur.sent=Date.now();draw();saveCur()};
+$('note').oninput=()=>{if(!cur)return;cur.note=$('note').value;clearTimeout(noteT);noteT=setTimeout(()=>{noteT=0;saveCur()},700);draw()};
+$('q').oninput=draw;$('prev').onclick=()=>open(shiftDay(date,-1),shift);$('next').onclick=()=>open(shiftDay(date,1),shift);
+$('dt').onchange=()=>{if($('dt').value)open($('dt').value,shift);else draw()};all('[data-s]').forEach(b=>b.onclick=()=>open(date,b.dataset.s));$('now').onclick=()=>{const n=nowSlot();open(n.date,n.shift)};
+all('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));$('goadd').onclick=()=>show('staff');
+const maxOrd=()=>staff.reduce((m,p)=>Math.max(m,p.ord||0),0);
+$('add').onclick=async()=>{if(!staffOk){say('名單還在讀取，請稍等再加入。');return}const seen=new Set(staff.map(p=>p.name)),raw=$('paste').value.split(/[\n,，、]+/).map(s=>s.trim()).filter(Boolean),names=raw.filter(n=>!seen.has(n)&&seen.add(n)),t=$('ptype').value,dup=raw.length-names.length;
+ if(!names.length){say(dup?'這些名字都已經在名單裡。':'請先輸入名字。');return}let o=maxOrd();
+ const ps=names.map(n=>({id:crypto.randomUUID(),v:{name:n,ord:++o,...(t=='F'?{type:'F'}:{type:'R',shift:t[1],mode:'W',offs:[]})}}));
+ $('add').disabled=true;const ok=await write(()=>Promise.all(ps.map(p=>db.doc('staff/'+p.id).set(p.v))));$('add').disabled=false;if(ok){$('paste').value='';if(dup)say(`已加入 ${names.length} 人，略過 ${dup} 個重複的名字。`)}};
+const form=()=>{$('e-reg').hidden=$('e-type').value!='R';$('e-w').hidden=$('e-mode').value!='W';$('e-c').hidden=$('e-mode').value!='C';$('wd').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button data-w="${i}" aria-pressed="${offs.includes(i)}">${WD[i]}</button>`).join('')};
+$('e-type').onchange=$('e-mode').onchange=form;$('wd').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const i=+b.dataset.w;offs=offs.includes(i)?offs.filter(x=>x!=i):[...offs,i];form()};
+$('lists').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const p=staff.find(x=>x.id==b.dataset.e);eid=p.id;offs=[...(p.offs||[])];$('e-name').value=p.name;$('e-type').value=p.type;$('e-shift').value=p.shift||'N';$('e-mode').value=p.mode||'W';$('e-on').value=p.on||4;$('e-off').value=p.off||2;$('e-start').value=p.start||date;$('e-err').textContent='';delArm=false;$('e-del').textContent='刪除';form();$('ed').showModal()};
+$('e-x').onclick=()=>$('ed').close();
+$('e-save').onclick=async()=>{const p=staff.find(x=>x.id==eid),n=$('e-name').value.trim(),err=t=>{$('e-err').textContent=t};if(!p)return $('ed').close();if(!n)return err('請填姓名。');if(staff.some(x=>x.name==n&&x.id!=eid))return err('已經有同名的人，請加註區分。');
+ const v={name:n,ord:p.ord||0,type:$('e-type').value};if(v.type=='R'){v.shift=$('e-shift').value;v.mode=$('e-mode').value;v.offs=offs;if(v.mode=='C'){v.on=+$('e-on').value;v.off=+$('e-off').value;v.start=$('e-start').value;if(!(Number.isInteger(v.on)&&v.on>0&&Number.isInteger(v.off)&&v.off>=0&&v.start))return err('請填好天數和起算日。')}}
+ if(await write(()=>db.doc('staff/'+p.id).set(v))){if(n!=p.name&&Object.values(months).some(m=>m.rows.some(x=>x.name==p.name)))await rename(p.name,n);$('ed').close()}else err('沒有存成功，請再試一次。')};
+$('e-up').onclick=async()=>{const p=staff.find(x=>x.id==eid);if(!p)return;const g=staff.filter(x=>x.type==p.type&&x.shift==p.shift),q=g[g.indexOf(p)-1];if(!q){$('e-err').textContent='已經是第一位。';return}
+ const a=p.ord,b=q.ord;if(await write(()=>Promise.all([db.doc('staff/'+p.id).update({ord:b}),db.doc('staff/'+q.id).update({ord:a})])))$('e-err').textContent='已往前一位。'};
+$('e-del').onclick=async()=>{if(!delArm){delArm=true;$('e-del').textContent='確定刪除？';return}const k=eid;if(await write(()=>db.doc('staff/'+k).delete()))$('ed').close()};
+$('log').onclick=async e=>{const c=e.target.closest('[data-lc]'),o=e.target.closest('[data-lo]');if(c)flash(c,await clip(logs[c.dataset.lc].text)?'已複製':'失敗');if(o){const l=logs[o.dataset.lo];open(l.date,l.shift);show('day')}};
+$('savecfg').onclick=async()=>{const v={needD:parseInt($('needD').value)||0,needN:parseInt($('needN').value)||0,tpl:$('tpl').value.trim()||DEF};if(await write(()=>db.doc('config/main').set(v))){cfg=v;draw();flash($('savecfg'),'已儲存')}};$('deftpl').onclick=()=>{$('tpl').value=DEF};
+const dim=ym=>{const[y,m]=ym.split('-');return new Date(Date.UTC(+y,+m,0)).getUTCDate()};
+const problems=()=>{const d=draft,n=dim(d.ym),P=new Set,D=new Set,t=[];let any=false;
+ d.rows.forEach((x,i)=>{if(!x.name){P.add(i);t.push(`第 ${i+1} 列是新名字，請照圖填上`)}const h=x.days.slice(0,n).reduce((a,v)=>a+(has(v)?parseFloat(v):0),0);if(x.total!=null&&x.total!==''){any=true;if(h!=+x.total){P.add(i);t.push(`${x.name||'第 '+(i+1)+' 列'}：讀到 ${h} 小時，班表寫 ${x.total}`)}}
+  if(d.rows.some((z,j)=>j<i&&z.name&&z.name==x.name&&z.shift==x.shift)){P.add(i);t.push(`${x.name} 在同一班出現兩次`)}});
+ for(const q of['D','N']){const u=d.sums?.[q];if(u?.length)for(let i=0;i<n;i++){if(u[i]==null||u[i]==='')continue;any=true;const h=d.rows.reduce((a,x)=>a+(x.shift==q&&has(x.days[i])?parseFloat(x.days[i]):0),0);if(h!=+u[i]){D.add(i);t.push(`${i+1} 日${q=='D'?'日班':'夜班'}：讀到 ${h} 小時，班表寫 ${u[i]}`)}}}
+ return{P,D,t,any}};
+const check=()=>{const c=problems();const vary=[['D','日班'],['N','夜班']].filter(([q])=>new Set((draft.needDays?.[q]||[]).filter(Boolean)).size>1).map(([q,t])=>{const a=draft.needDays[q],o=[];a.forEach((x,i)=>{if(o.length&&o.at(-1)[2]==x)o.at(-1)[1]=i+1;else o.push([i+1,i+1,x])});return t+'應到：'+o.map(x=>`${x[0]}${x[1]>x[0]?'～'+x[1]:''} 日 ${x[2]} 員`).join('，')});
+ $('chk').innerHTML=vary.map(x=>`<p style="margin-bottom:8px">${esc(x)}</p>`).join('')+(draft.local?`<p style="margin-bottom:8px">月份判斷是 <b>${esc(draft.ym.replace('-','年'))}月</b>，請看一下對不對。</p>`:'')+(!draft.saved&&months[draft.ym]?'<p style="margin-bottom:8px"><b>這個月已經有班表，儲存後會取代舊的。</b></p>':'')+(c.t.length?`<b>有 ${c.t.length} 個地方要核對</b><ul>${c.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:c.any?'<b>每個人和每天的總時數都對得上班表。</b>名字還是請看一遍。':draft.saved?'可以直接修改，改完按儲存。':'班表上沒有總時數可以比對，請逐格看一遍。');
+ all('#grid tbody tr').forEach((e,i)=>e.cells[0].classList.toggle('bad',c.P.has(i)));all('#grid thead th[data-d]').forEach(e=>e.classList.toggle('bad',c.D.has(+e.dataset.d)))};
+const cell=v=>has(v)?'上':v||'';
+const drawRev=()=>{const d=draft,n=dim(d.ym);d.rows.forEach(x=>{while(x.days.length<31)x.days.push('')});$('r-ym').value=d.ym;$('r-nd').value=d.needD||'';$('r-nn').value=d.needN||'';$('r-del').hidden=!d.saved;$('r-del').textContent='刪除這個月的班表';
+ $('grid').innerHTML=`<thead><tr><th class="name">姓名</th><th>班別</th>${Array.from({length:n},(_,i)=>`<th data-d="${i}">${i+1}<br>${WD[dow(d.ym+'-'+pad(i+1))]}</th>`).join('')}<th></th></tr></thead><tbody>${d.rows.map((x,i)=>`<tr data-r="${i}"><td class="name">${x.pic?.startsWith('data:image/png')?`<img alt="班表上的名字" src="${esc(x.pic)}" style="display:block;height:26px;max-width:92px;object-fit:contain;object-position:left">`:''}<input placeholder="填名字" aria-label="姓名" value="${esc(x.name)}"></td><td><select aria-label="班別">${[['DR','日正班'],['NR','夜正班'],['DF','日機動'],['NF','夜機動']].map(([v,t])=>`<option value="${v}"${v==x.shift+x.kind?' selected':''}>${t}</option>`).join('')}</select></td>${x.days.slice(0,n).map((v,j)=>`<td><button data-c="${j}"${has(v)?'':' class="off"'}>${esc(cell(v))}</button></td>`).join('')}<td><button data-rm style="width:56px">刪列</button></td></tr>`).join('')}</tbody>`;check()};
+const review=d=>{draft=d;show('rev');drawRev()};
+$('grid').onclick=e=>{const r=e.target.closest('[data-r]');if(!r)return;const x=draft.rows[r.dataset.r],b=e.target.closest('[data-c]');if(b){const v=x.days[b.dataset.c],w=has(v)?'休':v?'':'12';x.days[b.dataset.c]=w;b.textContent=cell(w);b.className=has(w)?'':'off';check()}else if(e.target.closest('[data-rm]')){draft.rows.splice(r.dataset.r,1);drawRev()}};
+$('grid').addEventListener('input',e=>{const x=draft.rows[e.target.closest('[data-r]').dataset.r];if(e.target.tagName=='SELECT'){x.shift=e.target.value[0];x.kind=e.target.value[1]}else x.name=e.target.value.trim();check()});
+$('r-ym').onchange=()=>{if($('r-ym').value){draft.ym=$('r-ym').value;drawRev()}};$('r-nd').oninput=()=>{draft.needD=parseInt($('r-nd').value)||0;if(draft.needDays)draft.needDays.D=[];check()};$('r-nn').oninput=()=>{draft.needN=parseInt($('r-nn').value)||0;if(draft.needDays)draft.needDays.N=[];check()};
+$('r-add').onclick=()=>{draft.rows.push({name:'',label:'',shift:'N',kind:'R',days:Array(31).fill('')});drawRev()};$('r-x').onclick=()=>{draft=null;show('staff')};
+$('r-save').onclick=async()=>{const d=draft;if(!d.rows.length||d.rows.some(x=>!x.name)){say('有列還沒填名字，請補上或刪掉那一列。');return}if(!staffOk)return;
+ const n=dim(d.ym),v={needD:d.needD||0,needN:d.needN||0,needDays:{D:d.needDays?.D||[],N:d.needDays?.N||[]},rows:d.rows.map(x=>({name:x.name,label:x.label||'',shift:x.shift,kind:x.kind,days:x.days.slice(0,n)}))},known=new Set([...staff.map(p=>p.name),...Object.values(months).flatMap(m=>m.rows.filter(x=>x.kind=='F').map(x=>x.name))]);let o=maxOrd();
+ const add=(d.saved?[]:v.rows).filter(x=>x.kind=='F'&&!known.has(x.name)&&known.add(x.name)).map(x=>({name:x.name,type:'F',ord:++o}));$('r-save').disabled=true;
+ const ok=await write(()=>Promise.all([db.doc('months/'+d.ym).set(v),...(d.rows.some(x=>x.sig)?[db.doc('names/main').set({alias,list:addSigs(d.rows)})]:[]),...(d.saved&&d.saved!=d.ym?[db.doc('months/'+d.saved).delete()]:[]),...add.map(x=>db.doc('staff/'+crypto.randomUUID()).set(x))]));$('r-save').disabled=false;
+ if(ok){draft=null;$('upmsg').textContent=`${d.ym.replace('-','年')}月班表已儲存。`;show('staff')}};
+$('r-del').onclick=async()=>{if($('r-del').textContent!='確定刪除？'){$('r-del').textContent='確定刪除？';return}const k=draft.saved;if(await write(()=>db.doc('months/'+k).delete())){draft=null;show('staff')}};
+$('months').onclick=e=>{const b=e.target.closest('[data-m]');if(b){const k=b.dataset.m;review({...JSON.parse(JSON.stringify(months[k])),ym:k,saved:k})}};
+// 本地讀班表截圖：找格線、用日期列的數字當範本比對，不經過網路
+const modeOf=a=>{const c={};a.filter(x=>x>0).forEach(x=>c[x]=(c[x]||0)+1);return+(Object.entries(c).sort((x,y)=>y[1]-x[1])[0]?.[0]||0)},setNeed=d=>{for(const q of['D','N'])d['need'+q]=modeOf(d.needDays[q]);return d};
+const localRead=async(f,known)=>{
+ const im=await createImageBitmap(f),k=im.width<2576?Math.min(3,2576/im.width):Math.min(1,4000/im.width),W=Math.round(im.width*k),H=Math.round(im.height*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,0,W,H);
+ const px=g.getImageData(0,0,W,H).data,L=new Float32Array(W*H);for(let i=0;i<L.length;i++)L[i]=.3*px[i*4]+.59*px[i*4+1]+.11*px[i*4+2];
+ const lines=(n,m0,m1,at)=>{const out=[];let run=[];for(let a=3;a<n-3;a++){let c=0;for(let b=m0;b<m1;b++){const v=at(a,b)+25;if(v<at(a-3,b)&&v<at(a+3,b))c++}if(c/(m1-m0)>.45)run.push(a);else if(run.length&&a-run.at(-1)>2){out.push((run[0]+run.at(-1))/2);run=[]}}if(run.length)out.push((run[0]+run.at(-1))/2);return out};
+ const vx=lines(W,Math.round(H*.12),H,(a,b)=>L[b*W+a]);
+ let best=null;for(let i=0;i<vx.length;i++){let j=i+1;const w=vx[j]-vx[i];while(j+1<vx.length&&Math.abs(vx[j+1]-vx[j]-w)<Math.max(3,w*.12))j++;const n=j-i;if(w>12&&n>=28&&n<=31&&(!best||n>best.n))best={i,n}}
+ if(!best||best.i<1||best.i+best.n+1>=vx.length)return null;
+ const N=best.n,X=vx.slice(best.i,best.i+N+1);let n=N;const Xn=X[N],hy=lines(H,Math.round(X[0]),Math.round(Xn),(a,b)=>L[a*W+b]);if(hy.length<8)return null;
+ // 取一格的筆畫：與底色差異大的點
+ const ink=(x0,x1,y0,y1)=>{const h=y1-y0,p=Math.max(2,Math.round(h*.09));x0=Math.ceil(x0)+p;x1=Math.floor(x1)-p;y0=Math.ceil(y0)+p;y1=Math.floor(y1)-p;const w=x1-x0,hh=y1-y0;if(w<4||hh<4)return null;const md=[0,1,2].map(c=>{const a=new Uint32Array(256);for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)a[px[(y*W+x)*4+c]]++;let s=0,v=0;while((s+=a[v])<w*hh/2)v++;return v});
+  const a=new Float32Array(w*hh);let red=0,cnt=0;for(let y=0;y<hh;y++)for(let x=0;x<w;x++){const q=((y+y0)*W+x+x0)*4,d=Math.max(Math.abs(px[q]-md[0]),Math.abs(px[q+1]-md[1]),Math.abs(px[q+2]-md[2]));if(d>70){a[y*w+x]=Math.min(1,d/200);cnt++;if(px[q]>px[q+1]+60&&px[q]>px[q+2]+60)red++}}
+  return{a,w,h:hh,x0,y0,cnt,red:red/(cnt||1),bg:md}};
+ const box=(o,xa=0,xb=o.w)=>{let l=1e9,r=-1,t=1e9,b=-1;for(let y=0;y<o.h;y++)for(let x=xa;x<xb;x++)if(o.a[y*o.w+x]){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r<0?null:{l,r:r+1,t,b:b+1}};
+ const norm=(o,b,w,h)=>{const v=new Float32Array(w*h),sx=(b.r-b.l)/w,sy=(b.b-b.t)/h;for(let j=0;j<h;j++)for(let i=0;i<w;i++){let s=0;for(let q=0;q<4;q++)for(let p=0;p<4;p++)s+=o.a[Math.min(b.b-1,Math.floor(b.t+(j+(q+.5)/4)*sy))*o.w+Math.min(b.r-1,Math.floor(b.l+(i+(p+.5)/4)*sx))];v[j*w+i]=s/16}return v};
+ const segs=(o,gap=1)=>{const r=[];let s=-1,z=0;for(let x=0;x<=o.w;x++){let c=0;if(x<o.w)for(let y=0;y<o.h;y++)if(o.a[y*o.w+x])c++;if(c){if(s<0)s=x;z=0}else if(s>=0&&(++z>=gap||x==o.w)){r.push([s,x-z+1]);s=-1}}return r};
+ // 兩個數字黏在一起時，從中間筆畫最少的地方切開
+ const dseg=o=>segs(o).flatMap(([a,b])=>{const q=box(o,a,b),e=(q.r-q.l)/(q.b-q.t),m=e>2.1?3:e>.95?2:1;if(m==1)return[[a,b]];const w=(q.r-q.l)/m,cut=[a];for(let j=1;j<m;j++){let x0=0,z=1e9;for(let x=Math.round(q.l+w*(j-.2));x<=q.l+w*(j+.2);x++){let c=0;for(let y=0;y<o.h;y++)c+=o.a[y*o.w+x];if(c<z-.01){z=c;x0=x}}cut.push(x0)}cut.push(b);return cut.slice(1).map((v,i)=>[cut[i],v])});
+ const digit=(o,s)=>{const b=box(o,...s);if(!b)return null;return{v:norm(o,b,12,16),r:(b.r-b.l)/(b.b-b.t),h:b.b-b.t}};
+ const rows=[];const gs=hy.slice(1).map((v,i)=>v-hy[i]).filter(v=>v>9).sort((a,b)=>a-b),mh=gs[gs.length>>1];
+ // 深色底的列看不到格線，依列高補回
+ for(let i=0;i+1<hy.length;i++){const d=hy[i+1]-hy[i];if(d<mh*.6)continue;const m=Math.max(1,Math.round(d/mh));for(let j=0;j<m;j++)rows.push([hy[i]+d*j/m,hy[i]+d*(j+1)/m])}
+ let hd=-1,T={},D=[];for(let i=0;i<rows.length&&hd<0;i++){const c=Array.from({length:N},(_,d)=>ink(X[d],X[d+1],...rows[i]));while(c.length>28&&(!c.at(-1)||c.at(-1).cnt<6))c.pop();n=c.length;if(c.some(o=>!o||o.cnt<6))continue;const s=c.map(dseg);if(s.some((a,d)=>a.length!=(d<9?1:2)))continue;
+  const q=(d,j)=>digit(c[d],s[d][j]),t={};for(let d=0;d<9;d++)t[d+1]=[q(d,0)];t[0]=[q(9,1)];let ok=0;const cls=(a)=>{let m=-1,z=-2;for(const e in t){const u=Math.max(...t[e].map(y=>ncc(a.v,y.v)-Math.abs(a.r-y.r)*.5));if(u>z){z=u;m=e}}return m};
+  for(let d=9;d<n;d++)if(cls(q(d,0))+cls(q(d,1))==String(d+1))ok++;if(ok<(n-9)*.8)continue;
+  for(let d=9;d<n;d++)String(d+1).split('').forEach((e,j)=>t[e].push(q(d,j)));hd=i;T=t;D=c.map(o=>{const b=box(o);return{v:norm(o,b,20,16),r:(b.r-b.l)/(b.b-b.t)}})}
+ if(hd<0)return null;
+ const num=o=>{if(!o||o.cnt<5)return'';let r='',lo=1;for(const s of dseg(o)){const a=digit(o,s);if(!a||a.h<o.h*.25)continue;let m='',z=-2;for(const e in T)for(const y of T[e]){const u=ncc(a.v,y.v)-Math.abs(a.r-y.r)*.5;if(u>z){z=u;m=e}}r+=m;lo=Math.min(lo,z)}return lo>.62?r:null};
+ // 刪除線：中段橫貫整個字寬的線，先擦掉再讀
+ const unstrike=o=>{const b=box(o);if(!b)return o;const hit=[];for(let y=Math.round(b.t+(b.b-b.t)*.25);y<b.t+(b.b-b.t)*.75;y++){let c=0;for(let x=b.l;x<b.r;x++)if(o.a[y*o.w+x])c++;if(c>=(b.r-b.l)*.92)hit.push(y)}if(!hit.length||hit.length>(b.b-b.t)*.3)return o;const a=o.a.slice();for(const y of hit)for(let x=0;x<o.w;x++)a[y*o.w+x]=o.a[(hit[0]-1)*o.w+x]*o.a[(hit.at(-1)+1)*o.w+x]>0?1:0;return{...o,a}};
+ const cellOf=(o,again)=>{if(!o||o.cnt<Math.max(5,o.w*o.h*.012))return'';const q=num(o);if(q)return q;const b=box(o),a=norm(o,b,20,16),r=(b.r-b.l)/(b.b-b.t);let m=0,z=0;D.forEach((y,d)=>{if(d<9)return;const u=ncc(a,y.v)-Math.abs(r-y.r)*.3;if(u>z){z=u;m=d+1}});if(z>(again===true?.48:.62))return String(m);if(again!==true&&o.red<.3){const u=unstrike(o);if(u!=o){const q=cellOf(u,true);if(typeof q=='string'&&q)return q}}return{a,red:o.red>.5}};
+ const nx=vx.slice(0,best.i).reverse().find(x=>X[0]-x>(X[1]-X[0])*3)??vx[best.i-1],tx=vx[best.i+N+1],out={rows:[],sums:{D:[],N:[]},needD:0,needN:0,needDays:{D:[],N:[]},n};let band=0,sh='D';
+ const wk=X.slice(0,n).map((x,d)=>(ink(x,X[d+1],...rows[hd+1])?.red||0)>.4),wr7=[0,1,2,3,4,5,6].filter(i=>wk.every((v,d)=>d%7!=i||v));out.sat=wr7.length==2?wr7.find(i=>wr7.includes((i+1)%7)):-1;
+ const reds=[];
+ const Q=rows.slice(hd+1).map(y=>{const c=X.slice(0,n).map((x,d)=>ink(x,X[d+1],...y)),v=c.map(o=>cellOf(o)),lab=ink(nx,X[0],...y),lb=lab&&lab.cnt>20?lab:null,nums=v.filter(x=>typeof x=='string'&&x),B=lb&&box(lb);return{y,v,lb,nums,B,tot:num(ink(Xn,tx,...y)),
+  full:nums.length>=n-1,all:v.every(Boolean),right:!!B&&B.l>lb.w*.35&&B.r>lb.w*.9}});
+ // 「應到時數」「需機動支援時數」是連續兩列、標題靠右、每天都有數字，與底色無關
+ const isBand=i=>Q[i]?.all&&Q[i].right&&Q[i+1]?.all&&Q[i+1].right,first=Q.findIndex((_,i)=>isBand(i));
+ for(let i=Math.max(0,first);i<Q.length;i++){const{y,v,lb,nums,B,tot}=Q[i];
+  if(isBand(i)){band++;sh=band==1?'D':'N';out.needDays[sh]=v.map(x=>typeof x=='string'&&+x%12==0?+x/12:0);i++;continue}
+  if(!lb){if(Q[i].full&&!out.sums[sh].length)out.sums[sh]=v.map(x=>typeof x=='string'&&x?+x:null);continue}
+  if(!v.some(Boolean)&&!+tot)continue;if(v.filter(Boolean).length>=n-1&&!nums.length&&!+tot)continue;if(nums.length==n&&nums.some(x=>+x>24))continue;
+  // 用短橫線切開職稱與姓名
+  const em=B.b-B.t,parts=[[]];for(const s of segs(lb)){const b=box(lb,...s),w=b.r-b.l,h=b.b-b.t;let mid=0;for(let x=b.l;x<b.r;x++)if(lb.a[((b.t+b.b)>>1)*lb.w+x])mid++;
+   if(parts.length>1&&w>em*.3&&w<em*.75&&h>em*.15&&h<em*.5&&!mid&&b.t>B.t+em*.2&&b.b<B.b-em*.1)break; // 「=>」後面是附註
+   if(w>em*.18&&w<em*.6&&h<em*.2&&b.t>B.t+em*.3&&b.b<B.b-em*.2)parts.push([]);else parts.at(-1).push(s)}
+  const ps=parts.filter(a=>a.length).map(a=>box(lb,a[0][0],a.at(-1)[1])),wide=b=>(b.r-b.l)/em,long=wide(ps.at(-1))>6,F=ps.length>1&&long&&v.filter(Boolean).length<n*.6,la=ps.at(-1),nb=F?ps[ps.length-2]:long?{...la,l:Math.round(la.r-em*3.2)}:la,sig=norm(lb,nb,48,16),wr=wide(nb);
+  const dbg=[];let name='',z=.56,z2=-1;for(const e of known){if(!e.sig)continue;const t=Float32Array.from([...e.sig.v].map(h=>parseInt(h,16).toString(2).padStart(4,'0')).join(''),Number),u=Math.max(...[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].map(([dx,dy])=>ncc(sig,t.map((_,i)=>{const x=i%48+dx,y=(i/48|0)+dy;return x<0||x>47||y<0||y>15?0:t[y*48+x]}))))-Math.abs(wr-e.sig.r)*.15;dbg.push([+u.toFixed(2),e.name]);if(u>z){if(name!=e.name)z2=name?z:z2;z=u;name=e.name}else if(e.name!=name)z2=Math.max(z2,u)}if(name&&z-z2<.08)name='';window.DBG&&console.log(name,JSON.stringify(dbg.sort((a,b)=>b[0]-a[0]).slice(0,2)));
+  const pc=document.createElement('canvas'),pw=nb.r-nb.l+8,ph=Math.round(y[1]-y[0])-4;pc.width=pw*2;pc.height=ph*2;pc.getContext('2d').drawImage(cv,lb.x0+nb.l-4,y[0]+2,pw,ph,0,0,pw*2,ph*2);
+  v.forEach(x=>x.a&&x.red&&reds.push(x.a));
+  out.rows.push({name,label:'',shift:sh,kind:F?'F':'R',days:v,total:tot?+tot:null,sig:{r:+wr.toFixed(2),v:Array.from({length:192},(_,i)=>parseInt([0,1,2,3].map(j=>sig[i*4+j]>.45?1:0).join(''),2).toString(16)).join('')},pic:pc.toDataURL('image/png')})}
+ if(!out.rows.length)return null;setNeed(out);
+ const avg=new Float32Array(320);reds.forEach(a=>a.forEach((x,i)=>avg[i]+=x));
+ out.rows.forEach(x=>{x.days=Array.from({length:31},(_,i)=>{const v=x.days[i];return!v?'':v.a?(v.red&&ncc(v.a,avg)>.45?'休':'假'):v=='0'?'':v})});return out};
+const ncc=(a,b)=>{let ma=0,mb=0;const n=a.length;for(let i=0;i<n;i++){ma+=a[i];mb+=b[i]}ma/=n;mb/=n;let s=0,p=0,q=0;for(let i=0;i<n;i++){const x=a[i]-ma,y=b[i]-mb;s+=x*y;p+=x*x;q+=y*y}return s/Math.sqrt(p*q||1)};
+const nextYm=()=>{const d=new Date();if(d.getDate()>15)d.setMonth(d.getMonth()+1,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const isF=l=>/支援|^機動|^[日夜]機/.test(l),nameOf=l=>{const a=l.replace(/[=＝]?[>＞→].*$/,'').split(/[-－–—]/).map(x=>x.trim()).filter(x=>/^[\u3400-\u9fff]{2,4}$/.test(x)&&!/保全|人員|組長|日班|夜班|日機|夜機|機動|支援|大廳|中控|車道|停車|待補/.test(x));return a.at(-1)||''};
+const parseGrid=g=>{let h=-1,c=0;for(let i=0;i<g.length&&h<0;i++)for(let j=0;j<g[i].length;j++)if(+g[i][j]==1&&Array.from({length:28},(_,k)=>+g[i][j+k]==k+1).every(Boolean)){h=i;c=j;break}if(h<0)return null;
+ let n=28;while(n<31&&+g[h][c+n]==n+1)n++;const top=g.slice(0,h).flat().map(x=>String(x).trim()),txt=top.join(' ');let y=0,m=0;const q=/(20\d\d|1[1-4]\d)\s*年\s*(\d{1,2})\s*月/.exec(txt);if(q){y=+q[1];m=+q[2]}if(y&&y<1911)y+=1911;
+ const d={ym:y&&m>=1&&m<=12?y+'-'+pad(m):nextYm(),rows:[],sums:{D:[],N:[]},needD:0,needN:0,needDays:{D:[],N:[]}};let sh='D';const banded=g.slice(h+1).some(r=>r.slice(0,c).some(x=>/日班應到/.test(x)));let on=!banded;
+ for(const r of g.slice(h+1)){const l=r.slice(0,c).map(x=>String(x).trim()).reduce((a,x)=>/[\u3400-\u9fff]/.test(x)&&x.length>a.length?x:a,''),v=Array.from({length:31},(_,k)=>k<n?String(r[c+k]??'').trim():''),num=v.filter(x=>x!==''&&!isNaN(x));
+  if(/應到/.test(l)){sh=/夜/.test(l)?'N':'D';on=true;d.needDays[sh]=v.slice(0,n).map(x=>(+x||0)/12);continue}if(!on)continue;if(/需機動|合\s*計|星期|待補/.test(l))continue;
+  if(!l){if(num.length>=28&&!d.sums[sh].length)d.sums[sh]=v.map(x=>x===''?null:+x);continue}
+  const tc=r.slice(c+n,c+n+5).find(x=>String(x).trim()!==''&&!isNaN(x)),t=parseFloat(tc);if(!v.some(Boolean)&&!t)continue;if(!nameOf(l)&&!num.length)continue;
+  d.rows.push({name:nameOf(l)||l,label:l,shift:/夜[班機]/.test(l)?'N':/日[班機]/.test(l)?'D':sh,kind:isF(l)?'F':'R',days:v.map(x=>x!==''&&!isNaN(x)?(+x>0?String(+x):''):x),total:isNaN(t)?null:t})}
+ return d.rows.length?setNeed(d):null};
+const lib=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='xlsx.full.min.js';e.onload=ok;e.onerror=()=>no({say:'Excel 讀取元件載入失敗，請檢查網路。'});document.head.append(e)});
+let rn=null;$('reglist').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;rn=b.dataset.n;$('n-info').textContent='目前是「'+rn+'」';$('n-name').value=rn;$('n-err').textContent='';$('ren').showModal()};$('n-x').onclick=()=>$('ren').close();
+$('n-save').onclick=async()=>{const v=$('n-name').value.trim();if(!v){$('n-err').textContent='請填名字。';return}if(v==rn)return $('ren').close();$('n-save').disabled=true;const er=await rename(rn,v);$('n-save').disabled=false;if(er)$('n-err').textContent=er;else $('ren').close()};
+const readXls=async f=>{await lib();const w=XLSX.read(await f.arrayBuffer()),ds=w.SheetNames.filter((_,i)=>!w.Workbook?.Sheets?.[i]?.Hidden).map(k=>parseGrid(XLSX.utils.sheet_to_json(w.Sheets[k],{header:1,defval:''}))).filter(Boolean);if(!ds.length)throw{say:'這個 Excel 找不到 1 到 31 日的班表，請改傳截圖。'};
+ const n=nextYm();return ds.find(d=>d.ym==n)||ds.sort((a,b)=>a.ym<b.ym?1:-1)[0]};
+const readImg=async()=>{throw{say:'請改傳 Excel。'}};
+const readLocal=async f=>{let o=null;try{o=await localRead(f,sigs)}catch(e){console.error(e)}if(!o){lastImg=f;$('ai').hidden=false;throw{say:'這張圖找不到完整的班表格線。請用整張班表的截圖（不要翻拍），或上傳 Excel。'}}const base=nextYm(),add=k=>{const[y,m]=base.split('-');return new Date(Date.UTC(+y,+m-1+k,1)).toISOString().slice(0,7)},c=[0,-1,1,-2,2].map(add).filter(m=>dim(m)==o.n&&(!(o.sat>=0)||dow(m+'-'+pad(o.sat+1))==6));return{...o,ym:c[0]||base,sure:c.length==1&&o.sat>=0,local:true}};
+const load=async(f,ai)=>{if($('file').disabled)return;$('file').disabled=$('ai').disabled=true;$('up').style.opacity=.5;$('upmsg').textContent='正在讀取班表，請先不要關掉這一頁。';if(!ai)$('ai').hidden=true;
+ try{const d=await(ai?readImg(f):/\.xl\w+$/i.test(f.name)?readXls(f):readLocal(f));$('upmsg').textContent='';$('ai').hidden=true;d.rows.forEach(x=>x.name=fixName(x.name));review(d)}catch(e){console.error(e);$('upmsg').textContent=e?.say||(e?.code=='rate_limited'?'目前用量已滿，請晚點再試，或改傳 Excel。':e?.code=='not_granted'?'沒有取得讀圖的許可。再按一次並選允許，或改傳 Excel。':'沒有讀成功，請再試一次，或改傳 Excel。')}
+ ctl=null;$('file').disabled=$('ai').disabled=false;$('up').style.opacity=1};
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)load(f)};$('ai').onclick=()=>lastImg&&load(lastImg,true);
+let inc=null;
+$('bk').onclick=async()=>{flushNote();await chain;const d=new Date(),name=`duty-backup-${ymd(d)}.json`,t=JSON.stringify({app:'duty',v:1,at:d.toISOString(),docs:store.get()}),f=new File([t],name,{type:'application/json'});
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});$('bkmsg').textContent='備份檔已交給你選的位置。'}else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);$('bkmsg').textContent='備份檔已下載。'}}catch(e){$('bkmsg').textContent=e.name=='AbortError'?'已取消備份。':'備份沒有成功，請再試一次。'}};
+$('rs').onchange=async()=>{const f=$('rs').files[0];$('rs').value='';$('rsok').hidden=true;inc=null;if(!f)return;try{const j=JSON.parse(await f.text()),o=j.docs,ks=Object.keys(o||{});if(j.app!='duty'||!ks.length||ks.some(k=>!/^(months|staff|days|names|config)\/[^/]+$/.test(k)||typeof o[k]!='object'||!o[k])||ks.some(k=>k.startsWith('months/')&&!(/^months\/\d{4}-\d{2}$/.test(k)&&Array.isArray(o[k].rows)&&o[k].rows.every(x=>typeof x.name=='string'&&Array.isArray(x.days)))))throw 0;
+ inc=o;const c=p=>ks.filter(k=>k.startsWith(p)).length;$('bkmsg').textContent=`備份檔有 ${c('months/')} 個月班表、${c('staff/')} 位手動名單。還原會取代手機裡現在的資料。`;$('rsok').hidden=false}catch{$('bkmsg').textContent='這不是到班回報的備份檔。'}};
+$('rsok').onclick=async()=>{if(!inc)return;clearTimeout(noteT);noteT=0;await chain;try{store.replace(inc);location.reload()}catch{$('bkmsg').textContent='還原沒有成功，原本的資料沒有變。'}};
+addEventListener('pagehide',flushNote);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNote()});
+const start=async h=>{if(h?.draft)draft=h.draft;else if(h?.tab=='rev')h.tab='staff';if(h?.tab){date=h.date;shift=h.shift}drawCfg();show(h?.tab||'day');draw();drawStaff();drawLog();if(draft)drawRev();if(h?.paste)$('paste').value=h.paste;if(h?.cfg)[$('needD').value,$('needN').value,$('tpl').value]=h.cfg;
+ const timer=setTimeout(()=>{if(!staffOk)say('讀取比較久，請檢查網路或重新開啟。')},10000);
+ db=await(window.claude?.use?.('db')??null);if(!db){clearTimeout(timer);say('目前無法讀取和存檔，請重新開啟。');return}
+ db.collection('staff').onSnapshot(s=>{if(!s.docs.length&&s.metadata?.fromCache)return;clearTimeout(timer);if(!staffOk)say('');staffOk=true;staff=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.ord||0)-(b.ord||0));draw();drawStaff()},fail);
+ db.collection('months').onSnapshot(s=>{if(!s.docs.length&&s.metadata?.fromCache)return;monthsOk=true;months=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));draw();drawMonths()},fail);
+ db.doc('names/main').onSnapshot(s=>{const v=s.exists?s.data():{};sigs=v.list||[];alias=v.alias||{}},fail);
+ db.doc('config/main').onSnapshot(s=>{if(s.exists){cfg=s.data();if(!h?.cfg)drawCfg();draw()}},fail);
+ db.collection('days').orderBy('sent','desc').limit(60).onSnapshot(s=>{logs=s.docs.map(d=>d.data()).filter(l=>l.sent).sort((a,b)=>b.date==a.date?(a.shift<b.shift?1:-1):b.date<a.date?-1:1);drawLog()},fail);
+ open(date,shift)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,date,shift,draft,paste:$('paste').value,cfg:tab=='set'?[$('needD').value,$('needN').value,$('tpl').value]:null}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
