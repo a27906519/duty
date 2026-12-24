@@ -75,7 +75,7 @@ input,select,textarea{width:100%;min-height:44px;background:var(--bg);border:1px
 <label>回報格式<textarea id="tpl" rows="4"></textarea></label>
 <p class="mut" style="margin-top:8px">可用的欄位：{月日} {日期} {民國日期} {星期} {班別} {人數} {應到} {名單} {正班} {機動} {加班} {未到} {備註}。欄位沒有內容時，那一行會自動省略。</p>
 <div class="row" style="margin-top:12px"><button class="main" id="savecfg" style="flex:1">儲存設定</button><button id="deftpl">還原預設格式</button></div></section>
-<section><h2>備份</h2><p class="mut" style="margin:4px 0 12px">資料只存在這支手機。刪掉主畫面圖示，資料會一起消失，改完班表記得備份。</p><div class="row"><button id="bk" class="main" style="flex:1">備份到檔案</button><label for="rs" style="flex:1;margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--ink);font-size:16px;cursor:pointer">從備份檔還原</label><input id="rs" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0"></div><p id="bkmsg" role="status" style="margin-top:10px;font-weight:700"></p><button id="rsok" class="main" hidden style="width:100%;margin-top:8px">確定還原</button><p class="mut" style="margin-top:16px">版本 4</p></section></div>
+<section><h2>備份</h2><p class="mut" style="margin:4px 0 12px">資料只存在這支手機。刪掉主畫面圖示，資料會一起消失，改完班表記得備份。</p><div class="row"><button id="bk" class="main" style="flex:1">備份到檔案</button><label for="rs" style="flex:1;margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--ink);font-size:16px;cursor:pointer">從備份檔還原</label><input id="rs" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0"></div><p id="bkmsg" role="status" style="margin-top:10px;font-weight:700"></p><button id="rsok" class="main" hidden style="width:100%;margin-top:8px">確定還原</button><p class="mut" style="margin-top:16px">版本 5</p></section></div>
 <style>
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}nav div{max-width:720px;margin:auto;display:flex;gap:4px}nav button{flex:1;border:0;padding:8px 2px}nav [aria-current=true]{background:var(--soft);font-weight:700}
 dialog{border:0;border-radius:16px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}#wd button{padding:8px 0}
@@ -107,8 +107,8 @@ const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],W
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const DEF='{月日} 今日{班別}應到{應到}員 實到{人數}員 上哨人員 {名單}。\n備註：{備註}';
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),dn=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5),shiftDay=(s,n)=>new Date((dn(s)+n)*864e5).toISOString().slice(0,10),dow=s=>((dn(s)+4)%7+7)%7;
-// 一律預設夜班；中午以前算昨晚那一班
-const nowSlot=()=>{const d=new Date();if(d.getHours()<12)d.setDate(d.getDate()-1);return{date:ymd(d),shift:'N'}};
+// 一律預設夜班；早上 7 點下班前算昨晚那一班
+const nowSlot=()=>{const d=new Date();if(d.getHours()<7)d.setDate(d.getDate()-1);return{date:ymd(d),shift:'N'}};
 let db=null,staff=[],staffOk=false,sigs=[],alias={},lastImg=null,months={},monthsOk=false,draft=null,ctl=null,cfg={},logs=[],{date,shift}=nowSlot(),cur=null,unsub=null,tab='day',eid=null,offs=[],pend=0,delArm=false;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 let chain=Promise.resolve();
